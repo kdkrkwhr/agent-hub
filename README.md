@@ -6,6 +6,22 @@
 
 > **0.3.0 Alpha** · Windows 중심으로 검증했습니다. 캡처는 예시 데이터로 구성한 화면입니다.
 
+![에이전트 대화 화면](docs/screenshots/chat.png)
+
+## 역할 분담 작업의 흐름
+
+```mermaid
+flowchart TD
+    source["로컬 Git 프로젝트"] --> copy["별도 작업 사본"]
+    copy --> plan["계획 담당 · 코드 읽기와 인계"]
+    plan --> build["구현 담당 · 사본 수정"]
+    build --> review["검토 담당 · 변경과 검증 결과 확인"]
+    review -->|"수정 요청"| build
+    review -->|"승인"| outputs["변경 패치 · ZIP · 보고서"]
+```
+
+담당자는 Claude Code, Codex CLI, Cursor Agent 중에서 고릅니다. 결과물을 살펴본 뒤 원본에 적용할지 결정할 수 있습니다. [역할 분담 작업 안내](docs/pipeline.md)
+
 ## 주요 기능
 
 ### 한 터미널에서 에이전트 전환
@@ -15,8 +31,6 @@
 ### 대화와 토론
 
 각자 독립 의견을 준비한 뒤 필요한 쟁점만 토론합니다. 최종안은 작성자를 제외한 동료가 검토합니다. 채널 보관·복구, 토론 Markdown 내보내기도 지원합니다.
-
-![에이전트 대화 화면](docs/screenshots/chat.png)
 
 ### 독립 투표
 
