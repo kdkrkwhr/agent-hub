@@ -905,7 +905,7 @@
     } else {
       restore(document.body);
       restore(document.head);
-      if (obs) obs.disconnect();
+      if (obs) { obs.disconnect(); obs = null; }
     }
     document.documentElement.setAttribute("lang", next);
     syncButtons();
