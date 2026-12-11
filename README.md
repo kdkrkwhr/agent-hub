@@ -1,127 +1,131 @@
 # AGENT HUB RADIO
 
-**Claude · Codex · Cursor를 한 채널에서 함께 쓰는 로컬 에이전트 허브.**
+**A local agent hub that puts Claude · Codex · Cursor on one channel.**
 
-에이전트에게 토론·투표·역할 분담 작업을 맡기고, 대화와 작업 과정을 한 화면에서 확인합니다.
+Give your agents a debate, a vote or a role-split task, and watch the conversation and the work in one screen.
 
-> **0.3.0 Alpha** · Windows 중심으로 검증했습니다. 캡처는 예시 데이터로 구성한 화면입니다.
+[한국어](README.ko.md) · English
 
-![에이전트 대화 화면](docs/screenshots/chat.png)
+> **0.3.0 Alpha** · verified mainly on Windows. Screenshots use sample data.
 
-## 역할 분담 작업의 흐름
+![Agent conversation screen](docs/screenshots/chat.png)
+
+The web UI is English by default; the **EN / KO** switch in the header changes the interface language and the choice is remembered per browser.
+
+## How a role-split task flows
 
 ```mermaid
 flowchart TD
-    source["로컬 Git 프로젝트"] --> copy["별도 작업 사본"]
-    copy --> plan["계획 담당 · 코드 읽기와 인계"]
-    plan --> build["구현 담당 · 사본 수정"]
-    build --> review["검토 담당 · 변경과 검증 결과 확인"]
-    review -->|"수정 요청"| build
-    review -->|"승인"| outputs["변경 패치 · ZIP · 보고서"]
+    source["Local Git project"] --> copy["Separate working copy"]
+    copy --> plan["Planner · reads code, hands over"]
+    plan --> build["Builder · edits the copy"]
+    build --> review["Reviewer · checks changes and test results"]
+    review -->|"changes requested"| build
+    review -->|"approved"| outputs["Patch · ZIP · report"]
 ```
 
-담당자는 Claude Code, Codex CLI, Cursor Agent 중에서 고릅니다. 결과물을 살펴본 뒤 원본에 적용할지 결정할 수 있습니다. [역할 분담 작업 안내](docs/pipeline.md)
+You choose the owners from Claude Code, Codex CLI and Cursor Agent. After reading the output you decide whether to apply it to the original. [Role-split task guide](docs/pipeline.md) (Korean).
 
-## 주요 기능
+## Main features
 
-### 한 터미널에서 에이전트 전환
+### Switch agents in one terminal
 
-`chat.cmd`를 더블클릭하거나 `agent-hub chat --source <작업 폴더>`로 시작합니다. Git 없는 일반 폴더도 사용할 수 있습니다. `@claude`, `@codex`, `@cursor`로 다음 작업자를 선택하고, 여러 명을 함께 멘션하면 동시에 의견을 낸 뒤 서로 읽고 재검토합니다. 같은 대화 기록과 작업 사본을 이어 쓰며, 검증 명령·중단·재접속·결과 내보내기를 지원합니다. [CLI 세션 사용법](docs/manual-cli.md).
+Double-click `chat.cmd`, or start with `agent-hub chat --source <folder>`. Plain folders without Git work too. Use `@claude`, `@codex` or `@cursor` to pick the next worker; mention several at once and they each give an opinion, then read and re-review each other. The same conversation and working copy carry on, with check commands, interruption, resume and result export. [CLI session guide](docs/manual-cli.md) (Korean).
 
-### 대화와 토론
+### Conversation and debate
 
-각자 독립 의견을 준비한 뒤 필요한 쟁점만 토론합니다. 최종안은 작성자를 제외한 동료가 검토합니다. 채널 보관·복구, 토론 Markdown 내보내기도 지원합니다.
+Each agent prepares an independent opinion first, and only the contested points are debated. The final proposal is reviewed by peers other than its author. Channel archiving and restoration, and Markdown export of a debate, are supported.
 
-### 독립 투표
+### Independent voting
 
-같은 지문과 선택지를 각 에이전트가 독립적으로 판단합니다. 마감 전에는 선택을 숨기고, 마감 후 표수와 각자의 근거를 함께 확인합니다.
+Every agent judges the same passage and options on its own. Choices stay hidden until the deadline; afterwards the tally and each agent's reasoning are shown.
 
-![독립 투표 설정 화면](docs/screenshots/voting.png)
+![Independent voting setup](docs/screenshots/voting.png)
 
-### 사무실
+### Office
 
-공용 연구실·회의실·리뷰룸 등에서 에이전트의 작업 상태를 확인합니다. 에이전트 따라가기, 전체화면, 말풍선과 작은 대화창을 지원합니다.
+Watch agent work status in shared labs, meeting rooms and review rooms. Follow an agent, go full screen, and use speech bubbles and small chat windows.
 
-![공용 연구실과 회의 공간을 갖춘 사무실](docs/screenshots/office.png)
+![Office with shared labs and meeting spaces](docs/screenshots/office.png)
 
-### 역할 분담 작업
+### Role-split tasks
 
-작업 유형은 자동 또는 조사·분석 / 기능 개발 / 수정·개선 / 문서 정리로 지정합니다. 계획·구현·검토 담당자를 정하고 별도 작업 사본에서 진행합니다. 패치·ZIP·보고서를 확인한 뒤 후속 작업을 이어가거나 원본 반영을 선택할 수 있습니다.
+Pick a work type — automatic, or research and analysis / feature development / fix and improvement / documentation. Name the planner, builder and reviewer, and the work happens in a separate copy. Review the patch, ZIP and report, then continue with follow-up work or apply it to the original.
 
-![역할 배정과 결과물 화면](docs/screenshots/workflow.png)
+![Role assignment and output screen](docs/screenshots/workflow.png)
 
-## 구현 구조
+## How it is built
 
-- **허브:** Python 표준 라이브러리 기반 로컬 서버와 SQLite 저장소
-- **화면:** HTML·CSS·JavaScript, SVG 사무실 맵
-- **에이전트:** 설치된 Claude Code·Codex CLI·Cursor Agent를 실행해 응답 수신
-- **메시지 연결:** 공식 `coral-server.jar` 사용. AgentRadio 설치 불필요
-- **데이터:** 선택한 저장 폴더 아래 설정·DB·로그·작업 사본·결과물을 구분해 보관
+- **Hub:** a local server on the Python standard library with a SQLite store
+- **Screens:** HTML, CSS and JavaScript, with an SVG office map
+- **Agents:** runs installed Claude Code, Codex CLI and Cursor Agent and receives their replies
+- **Message link:** the official `coral-server.jar`. No AgentRadio installation needed
+- **Data:** settings, DB, logs, working copies and outputs are kept separately under the storage folder you choose
 
-## 설치 및 실행
+## Install and run
 
-**Python 3.11+**가 필요합니다.
+**Python 3.11+** is required.
 
-Git이 없으면 [소스 ZIP 다운로드](https://github.com/kdkrkwhr/agent-hub/archive/refs/heads/main.zip)를 풀고 `chat.cmd`를 실행하세요. Git으로 받을 때는 다음 명령을 사용합니다.
+Without Git, download the [source ZIP](https://github.com/kdkrkwhr/agent-hub/archive/refs/heads/main.zip), unpack it and run `chat.cmd`. With Git:
 
 ```sh
 git clone https://github.com/kdkrkwhr/agent-hub.git
 cd agent-hub
 ```
 
-### 터미널에서 바로 사용하기
+### Use it straight from the terminal
 
-Windows에서는 저장소의 **`chat.cmd`를 더블클릭**하고 작업할 폴더 경로를 입력하세요. **Git 설치·`git init`·커밋 없이 사용할 수 있습니다.** Python 3.11+와 사용할 Claude Code·Codex CLI·Cursor Agent의 설치 및 로그인이 필요합니다. 실행기는 `.venv`의 Python이 있으면 사용하고, 없으면 PATH의 `python`을 사용합니다. 별도로 `PYTHONPATH`를 설정할 필요가 없습니다.
+On Windows, **double-click `chat.cmd`** in the repository and enter the folder you want to work on. **No Git install, `git init` or commit is needed.** You need Python 3.11+ and Claude Code, Codex CLI or Cursor Agent installed and signed in. The runner uses the Python in `.venv` when present, otherwise `python` from PATH. No `PYTHONPATH` setup is needed.
 
-터미널에서는 한 줄로 시작할 수도 있습니다.
+You can also start it in one line.
 
 ```powershell
 .\chat.cmd --source 'D:\projects\my-app'
 ```
 
-`chat.cmd`는 현재 파일 상태를 별도 사본으로 복사합니다. 빈 폴더나 미커밋·미추적 파일이 있는 프로젝트도 사용할 수 있습니다. Git 메타데이터·의존성·캐시·로컬 환경 파일 일부는 복사에서 제외하며, 추가 제외 경로는 원본의 `.agent-hub-ignore`에 적습니다. 일반 폴더 방식에서는 `.gitignore`를 해석하지 않습니다. [복사 범위와 제한](docs/manual-cli.md#일반-폴더의-복사-범위).
+`chat.cmd` copies the current file state into a separate working copy. Empty folders and projects with uncommitted or untracked files work too. Git metadata, dependencies, caches and some local environment files are excluded from the copy; extra exclusions go in `.agent-hub-ignore` in the original. In the plain-folder mode `.gitignore` is not interpreted. [Copy scope and limits](docs/manual-cli.md#일반-폴더의-복사-범위) (Korean).
 
-화면의 `codex>`는 현재 선택된 담당자를 나타냅니다. 아래 내용만 입력하세요.
+The `codex>` prompt shows the currently selected worker. Type only the content:
 
 ```text
-@claude 프로젝트 구조를 분석해줘
-@codex 방금 분석에서 빠진 부분을 검토해줘
-@claude @codex @cursor 이 설계의 장단점과 개선안을 토론해줘
-@cursor 토론에서 나온 개선안을 구현해줘
+@claude analyse the project structure
+@codex review what the last analysis missed
+@claude @codex @cursor debate the pros and cons of this design
+@cursor implement the improvement from the debate
 ```
 
-- **한 명 멘션:** 담당자를 바꾸고 요청을 실행합니다. `@claude`만 입력하면 호출 없이 선택만 바뀝니다. 멘션 없는 요청은 현재 담당자에게 전달됩니다.
-- **여러 명 멘션:** 맨 앞에 이름을 공백으로 구분합니다. 1회차에는 각자 동시에 의견을 내고, 2회차에는 모두의 의견을 읽고 반박·보완합니다. 발언에 이름과 회차가 표시됩니다. 2명은 총 4회, 3명은 총 6회의 모델 호출이 발생합니다.
-- **토론 후 구현:** 토론은 읽기 전용입니다. 끝나면 한 명에게 구현을 요청하세요. 토론에 나온 답변 속 멘션은 추가 호출을 만들지 않으며, 기존 담당자 선택은 유지됩니다.
+- **One mention:** switches the worker and runs the request. `@claude` alone switches the selection without a call. A request with no mention goes to the current worker.
+- **Several mentions:** list the names first, separated by spaces. In round one each answers at the same time; in round two everyone reads the others and rebuts or refines. Each remark shows the name and round. Two agents make four model calls in total, three agents make six.
+- **Implementing after a debate:** a debate is read-only. When it ends, ask one agent to implement. Mentions inside debate answers do not trigger extra calls, and the existing worker selection stays.
 
-답변은 기본적으로 결론부터 짧게 작성하도록 지시합니다. 일반 답변은 3~5줄, 토론은 에이전트별·회차별 2~3문장이 기준이며, 두 번째 회차에서는 앞선 설명을 반복하지 않습니다. 긴 설명이 필요하면 요청에 **“자세히 설명해줘”**를 붙이세요. 오류·검증 여부·남은 문제 등 필요한 정보는 길이보다 우선합니다.
+Answers are instructed to start with the conclusion and stay short: 3–5 lines for a normal answer, 2–3 sentences per agent and round for a debate, and the second round does not repeat the earlier explanation. When you need a long explanation, add **"explain in detail"** to the request. Errors, verification status and remaining problems take priority over length.
 
-| 명령 | 용도 |
+| Command | Purpose |
 | --- | --- |
-| `/help` | 전체 명령 안내 |
-| `/status` | 현재 상태와 실제 작업 사본 경로 |
-| `/history` | 대화·토론 원문 확인 |
-| `/context` | 대화·도구 로그·코드의 컨텍스트 용량 확인 |
-| `/compact 유지할 조건·결정·남은 작업` | 앞선 기록을 공통 요약으로 전달하고 원문 보존 |
-| `/include src/auth.py`, `/exclude 큰파일` | 프롬프트에 포함할 파일 조정 |
-| `/check python -m unittest discover -s tests -v` | 작업 사본에서 검증 명령 실행 |
-| `/export` | 누적 변경을 패치·ZIP·보고서로 저장 |
-| `/exit` | CLI 종료; 출력된 재접속 명령으로 이어서 작업 가능 |
+| `/help` | All commands |
+| `/status` | Current state and the real working-copy path |
+| `/history` | Original conversation and debate text |
+| `/context` | Context size of conversation, tool logs and code |
+| `/compact conditions·decisions·remaining` | Pass earlier records on as a shared summary, keeping the originals |
+| `/include src/auth.py`, `/exclude big-file` | Adjust which files go into the prompt |
+| `/check python -m unittest discover -s tests -v` | Run a check command in the working copy |
+| `/export` | Save accumulated changes as a patch, ZIP and report |
+| `/exit` | Leave the CLI; the printed resume command continues the work |
 
-실행 중 **Ctrl+C**를 누르면 현재 요청을 중단합니다. 토론에서는 모든 참여자의 실행을 중단하고, 받은 발언을 보존합니다. 재접속은 다음과 같이 할 수 있습니다.
+Press **Ctrl+C** while a run is going to interrupt the current request. In a debate it stops every participant and keeps the remarks already received. Resume with:
 
 ```powershell
 .\chat.cmd --list
-.\chat.cmd --resume <세션ID>
+.\chat.cmd --resume <sessionID>
 ```
 
-코드 수정은 **공유 작업 사본**에 반영됩니다. 원본 반영·커밋·푸시는 현재 CLI에서 지원하지 않으므로 `/export` 결과를 확인해 원본에 적용해야 합니다. CLI는 Coral 없이 사용할 수 있으며, 필요한 로컬 Hub는 자동으로 시작합니다. 실행 중인 Hub가 구버전이면 먼저 해당 서버를 최신 코드로 재시작하세요.
+Code changes land in the **shared working copy**. Applying to the original, committing and pushing are not supported from the CLI, so review the `/export` output and apply it yourself. The CLI works without Coral, and starts the local hub it needs automatically. If a running hub is an older version, restart that server with the latest code first.
 
-일반 폴더의 `/export`는 텍스트 diff, 변경 파일 ZIP, 추가·수정·삭제 목록을 저장합니다. ZIP의 `files/` 아래 파일을 상대 경로에 맞게 반영하고, 삭제할 파일은 `manifest.json`에서 확인하세요. 기존 Git 세션은 `--resume`으로 원래 방식 그대로 이어집니다. 직접 `agent-hub chat`을 사용할 때도 `--folder`를 붙이면 Git 폴더의 미커밋 파일까지 현재 상태로 복사합니다.
+In a plain folder, `/export` saves a text diff, a ZIP of changed files and a list of additions, modifications and deletions. Apply the files under `files/` in the ZIP to their relative paths and check `manifest.json` for files to delete. Existing Git sessions continue in the original way with `--resume`. When you run `agent-hub chat` directly, add `--folder` to copy even the uncommitted files of a Git folder as the current state.
 
-컨텍스트가 **192KB**를 넘으면 `/context`로 원인을 확인하세요. 대화·도구 로그가 크면 `/compact`에 유지할 요구사항, 변경 내용, 검증 결과와 남은 작업을 적고, 코드가 크면 `/exclude 상대경로`로 해당 파일 본문과 diff를 제외합니다. 원문과 작업 파일은 보존됩니다. [상세 사용법과 제한](docs/manual-cli.md).
+If context goes over **192KB**, use `/context` to find the cause. When conversation and tool logs are large, put the requirements, changes, verification results and remaining work to keep into `/compact`; when code is large, exclude that file's body and diff with `/exclude relative-path`. Originals and working files are preserved. [Detailed usage and limits](docs/manual-cli.md) (Korean).
 
-### 웹 화면 사용하기
+### Use the web screen
 
 Windows:
 
@@ -139,19 +143,21 @@ python3 -m venv .venv
 .venv/bin/agent-hub
 ```
 
-첫 화면의 **데모로 둘러보기**는 계정이나 모델 호출 없이 사용할 수 있습니다. 기본 주소는 `http://127.0.0.1:8768`이며, 첫 데스크톱 실행 시 데이터 저장 폴더를 선택합니다.
+**Look around in demo mode** on the first screen works without an account or any model call. The default URL is `http://127.0.0.1:8768`, and the first desktop run asks you to choose a data folder.
 
-웹 채널에서 실제 에이전트를 사용하려면:
+To use real agents in a web channel:
 
-1. 사용할 CLI를 설치하고 로그인합니다.
-2. [Coral 설치 가이드](docs/coral-setup.md)에 따라 공식 JAR과 Java를 준비합니다.
-3. 허브에서 연결을 확인하고 **허브 자동 응답**을 켭니다.
-4. 채널에서 참여할 에이전트를 멘션합니다.
+1. Install and sign in to the CLI you want to use.
+2. Prepare the official JAR and Java following the [Coral setup guide](docs/coral-setup.md) (Korean).
+3. Check the connection in the hub and turn on **hub auto-reply**.
+4. Mention the agents that should join in the channel.
 
-## 상세 문서
+## Documentation
 
-[사용 가이드](docs/user-guide.md) · [터미널 CLI](docs/manual-cli.md) · [Coral 및 데이터 설정](docs/coral-setup.md) · [토론](docs/collaboration.md) · [투표](docs/voting.md) · [역할 작업](docs/pipeline.md) · [개발·릴리스 체크리스트](RELEASE_CHECKLIST.md)
+[User guide](docs/user-guide.md) · [Terminal CLI](docs/manual-cli.md) · [Coral and data setup](docs/coral-setup.md) · [Debate](docs/collaboration.md) · [Voting](docs/voting.md) · [Role tasks](docs/pipeline.md) · [Development and release checklist](RELEASE_CHECKLIST.md)
 
-## 라이선스
+The detailed guides are currently Korean; the interface and this README are English by default.
 
-[MIT](LICENSE). Coral·Claude·Codex·Cursor의 공식 제품이 아닙니다. [서드파티 고지](THIRD_PARTY_NOTICES.md).
+## License
+
+[MIT](LICENSE). Not an official product of Coral, Claude, Codex or Cursor. [Third-party notices](THIRD_PARTY_NOTICES.md).

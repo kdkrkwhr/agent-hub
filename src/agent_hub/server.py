@@ -62,7 +62,7 @@ def make_server(hub,port):
                 try:return self.reply(200,hub.result(parse_qs(urlsplit(self.path).query).get('id',[''])[0]))
                 except ValueError as e:return self.reply(404,{'error':str(e)})
             name='index.html' if path=='/' else path.lstrip('/')
-            allowed={'index.html','app.js','style.css','icon.png','icon.ico','markdown-it.min.js','office.js','voting.js','pipeline.js'}
+            allowed={'index.html','app.js','i18n.js','style.css','icon.png','icon.ico','markdown-it.min.js','office.js','voting.js','pipeline.js'}
             if name not in allowed:return self.reply(404,{'error':'Not found.'})
             self.reply(200,(STATIC/name).read_bytes(),mimetypes.guess_type(name)[0] or 'application/octet-stream')
         def do_POST(self):

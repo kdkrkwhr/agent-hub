@@ -199,3 +199,11 @@ body.office-mode #office.office-expanded{position:fixed;inset:0;z-index:1000;wid
 .office-chat-heading{border-color:#344a61}
 .office-person{background:#182739;border-color:#344b62;border-radius:10px}
 .office-person:hover{background:#22364b;border-color:#67859e}
+
+/* Language switch (EN / KO) */
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line,rgba(255,255,255,.1))}
+.lang-switch button{appearance:none;border:0;background:transparent;color:inherit;opacity:.65;
+  font:inherit;font-size:11.5px;font-weight:700;letter-spacing:.02em;padding:4px 8px;border-radius:6px;cursor:pointer;transition:all .15s ease}
+.lang-switch button:hover{opacity:1}
+.lang-switch button.on{opacity:1;background:rgba(139,108,255,.22);box-shadow:inset 0 0 0 1px rgba(139,108,255,.45)}
