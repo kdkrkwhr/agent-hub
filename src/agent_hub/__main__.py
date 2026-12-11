@@ -24,6 +24,11 @@ class InstanceLock:
     def __exit__(self,*args):self.file.close()
 
 def main():
+    try:
+        from .cli import tolerant_stdio
+        tolerant_stdio()
+    except Exception:
+        pass
     if len(sys.argv)>1 and sys.argv[1]=='chat':
         from .cli import main as chat_main
         return chat_main(sys.argv[2:])

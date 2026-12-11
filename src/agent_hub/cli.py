@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import shlex
+import sys
 import threading
 import time
 import urllib.error
@@ -261,7 +262,17 @@ def repl(client, session):
             return
 
 
+def tolerant_stdio():
+    """콘솔 인코딩(cp1252 등)에서 한글 도움말·안내가 예외로 끝나지 않게 한다."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors='replace')
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main(argv=None):
+    tolerant_stdio()
     parser = argparse.ArgumentParser(prog='agent-hub chat', description='공통 기록과 작업 사본을 사용하는 수동 에이전트 세션')
     parser.add_argument('--source', type=Path, help='새 세션의 작업 폴더 (기본값: 현재 폴더, Git 없어도 사용 가능)')
     parser.add_argument('--folder', action='store_true', help='새 세션을 일반 폴더 사본으로 시작 (Git·커밋 불필요, 재접속에는 기존 방식 유지)')
